@@ -1,0 +1,30 @@
+* text=auto eol=lf
+[attr]lfs filter=lfs diff=lfs merge=lfs -text
+[attr]unity-yaml merge=unityyamlmerge eol=lf linguist-language=yaml
+
+# Text files
+*.cs text diff=csharp
+*.shader text
+*.json text
+
+# Unity YAML files
+*.unity unity-yaml
+*.prefab unity-yaml
+*.mat unity-yaml
+*.asset unity-yaml
+*.meta unity-yaml
+
+# Unity LFS binaries
+*.cubemap lfs
+*.unitypackage lfs
+*-TerrainData.asset lfs
+*-NavMesh.asset lfs
+
+# VR/3D Assets (LFS)
+*.fbx lfs
+*.glb lfs
+*.gltf lfs
+*.obj lfs
+*.png lfs
+*.exr lfs
+*.wav lfs
