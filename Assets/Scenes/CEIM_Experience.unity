@@ -504,7 +504,8 @@ MonoBehaviour:
   signal: {fileID: 402047540}
   rotationSource: {fileID: 1696895126}
   piece: {fileID: 751992195}
-  grabRadius: 0.06
+  grabRadius: 0.1
+  minLever: 0.03
   canGrab: 0
   isHolding: 0
 --- !u!114 &402047540
@@ -708,7 +709,8 @@ MonoBehaviour:
   signal: {fileID: 751487160}
   rotationSource: {fileID: 2108008926}
   piece: {fileID: 751992195}
-  grabRadius: 0.06
+  grabRadius: 0.1
+  minLever: 0.03
   canGrab: 0
   isHolding: 0
 --- !u!1 &751992193
