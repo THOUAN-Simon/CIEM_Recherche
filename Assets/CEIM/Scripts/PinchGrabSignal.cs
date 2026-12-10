@@ -6,6 +6,8 @@ namespace CEIM
     /// <summary>
     /// Saisie à la main : pincement pouce-index, mesuré entre les os ThumbTip et IndexTip du visuel de main.
     /// Hystérésis : le pincement commence sous 'pinchOnDistance' et se termine au-dessus de 'pinchOffDistance'.
+    /// Entre 'freezeDistance' et 'pinchOffDistance', les doigts s'ouvrent : la pièce est figée (IsReleasing),
+    /// pour que le relâchement ne la déplace pas (décision n° 24).
     /// </summary>
     public class PinchGrabSignal : GrabSignal
     {
@@ -24,12 +26,18 @@ namespace CEIM
         [Tooltip("Distance (m) au-dessus de laquelle le pincement se termine (doit être plus grande).")]
         [SerializeField, Range(0.01f, 0.08f)] private float pinchOffDistance = 0.035f;
 
+        [Tooltip("Pendant un pincement, au-dessus de cette distance (m) la pièce est figée : les doigts s'ouvrent. " +
+                 "Entre 'Pinch On' et 'Pinch Off'.")]
+        [SerializeField, Range(0.005f, 0.08f)] private float freezeDistance = 0.025f;
+
         [Header("État (lecture seule, pour le débogage)")]
         [SerializeField] private float currentDistance;
         [SerializeField] private bool pressed;
         [SerializeField] private bool tracked;
+        [SerializeField] private bool releasing;
 
         public override bool IsTracked => tracked;
+        public override bool IsReleasing => releasing;
         public override bool IsPressed => pressed;
         public override Vector3 GrabPoint => (thumbTip.position + indexTip.position) * 0.5f;
 
@@ -38,6 +46,9 @@ namespace CEIM
             if (handTracking == null) Fail("Hand Tracking");
             else if (thumbTip == null) Fail("Thumb Tip");
             else if (indexTip == null) Fail("Index Tip");
+            else if (freezeDistance < pinchOnDistance || freezeDistance >= pinchOffDistance)
+                Debug.LogWarning($"[{name}] PinchGrabSignal : 'Freeze Distance' devrait être entre 'Pinch On' " +
+                                 "et 'Pinch Off'.", this);
         }
 
         private void Fail(string field)
@@ -50,6 +61,7 @@ namespace CEIM
         {
             pressed = false;
             tracked = false;
+            releasing = false;
         }
 
         private void Update()
@@ -58,11 +70,12 @@ namespace CEIM
                       && thumbTip.gameObject.activeInHierarchy
                       && indexTip.gameObject.activeInHierarchy;
 
-            if (!tracked) { pressed = false; return; }
+            if (!tracked) { pressed = false; releasing = false; return; }
 
             currentDistance = Vector3.Distance(thumbTip.position, indexTip.position);
             if (!pressed && currentDistance <= pinchOnDistance) pressed = true;
             else if (pressed && currentDistance >= pinchOffDistance) pressed = false;
+            releasing = pressed && currentDistance > freezeDistance;
         }
     }
 }

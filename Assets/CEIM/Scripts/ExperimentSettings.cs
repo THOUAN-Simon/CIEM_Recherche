@@ -1,0 +1,79 @@
+using UnityEngine;
+
+namespace CEIM
+{
+    public enum Technique { MM, MH }
+
+    public enum TechniqueOrder { MM_puis_MH, MH_puis_MM }
+
+    public enum TrialSeries { Entrainement, Enregistre }
+
+    /// <summary>
+    /// Tous les réglages de l'expérience, regroupés sur l'objet 'Experience'.
+    /// Les listes d'angles sont écrites dans l'ordre de présentation : aucun mélange caché.
+    /// L'axe de chaque essai est tiré à partir de la graine (voir OrientationSeries).
+    /// </summary>
+    public class ExperimentSettings : MonoBehaviour
+    {
+        [Header("Valeurs par défaut de l'écran de préparation (modifiables dans le casque)")]
+        [SerializeField] private TechniqueOrder defaultOrder = TechniqueOrder.MM_puis_MH;
+        [SerializeField, Range(1, 99)] private int defaultParticipant = 1;
+
+        [Header("Nombre d'essais par technique")]
+        [SerializeField, Min(0)] private int trainingTrials = 3;
+        [SerializeField, Min(1)] private int recordedTrials = 5;
+
+        [Header("Écarts angulaires de départ (degrés), dans l'ordre de présentation")]
+        [Tooltip("Entraînement : du plus facile au plus difficile.")]
+        [SerializeField] private float[] trainingAngles = { 45f, 90f, 135f };
+
+        [Tooltip("Essais enregistrés : ordre mélangé mais fixe. Mêmes angles pour MM et MH (axes différents). Éviter 180.")]
+        [SerializeField] private float[] recordedAngles = { 90f, 30f, 160f, 60f, 120f };
+
+        [Header("Axes de rotation")]
+        [Tooltip("Graine fixe, indépendante du participant. La changer change tous les axes.")]
+        [SerializeField] private int seed = 2026;
+
+        [Header("Temps limité (compté depuis la 1re saisie)")]
+        [SerializeField] private bool useTimeLimit = false;
+        [SerializeField, Min(1f)] private float timeLimitSeconds = 60f;
+        [Tooltip("Afficher le temps restant au participant (utilisé par l'interface, étape 2d).")]
+        [SerializeField] private bool showRemainingTime = true;
+
+        public TechniqueOrder DefaultOrder => defaultOrder;
+        public int DefaultParticipant => defaultParticipant;
+        public bool UseTimeLimit => useTimeLimit;
+        public float TimeLimitSeconds => timeLimitSeconds;
+        public bool ShowRemainingTime => showRemainingTime;
+        public int Seed => seed;
+
+        public int TrialCount(TrialSeries series) =>
+            series == TrialSeries.Entrainement ? trainingTrials : recordedTrials;
+
+        /// <summary>Angle de départ de l'essai 'index' (0 = premier essai).</summary>
+        public float Angle(TrialSeries series, int index) =>
+            (series == TrialSeries.Entrainement ? trainingAngles : recordedAngles)[index];
+
+        private void Awake()
+        {
+            Check(TrialSeries.Entrainement, trainingAngles);
+            Check(TrialSeries.Enregistre, recordedAngles);
+        }
+
+        private void Check(TrialSeries series, float[] angles)
+        {
+            int n = TrialCount(series);
+            if (angles == null || angles.Length < n)
+            {
+                Debug.LogError($"[{name}] ExperimentSettings : la liste d'angles '{series}' contient " +
+                               $"{(angles == null ? 0 : angles.Length)} valeur(s) pour {n} essai(s).", this);
+                enabled = false;
+                return;
+            }
+            foreach (float a in angles)
+                if (a <= 0f || a >= 180f)
+                    Debug.LogWarning($"[{name}] ExperimentSettings : angle {a}° dans '{series}' " +
+                                     "(attendu strictement entre 0 et 180).", this);
+        }
+    }
+}

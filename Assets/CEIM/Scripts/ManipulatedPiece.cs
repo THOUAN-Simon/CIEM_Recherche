@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CEIM
@@ -7,6 +8,7 @@ namespace CEIM
     /// - Une seule main ou manette à la fois peut la tenir.
     /// - Seule son orientation est modifiée (jamais sa position).
     /// - Donne la distance d'un point à sa surface, pour savoir si on est assez près pour saisir.
+    /// - Compte les saisies (pour les reprises / clutch) et signale chaque saisie et chaque relâchement.
     /// </summary>
     public class ManipulatedPiece : MonoBehaviour
     {
@@ -15,8 +17,20 @@ namespace CEIM
 
         [Header("État (lecture seule, pour le débogage)")]
         [SerializeField] private RotationGrabber currentGrabber;
+        [SerializeField] private int grabCount;
 
         public RotationGrabber CurrentGrabber => currentGrabber;
+
+        /// <summary>Nombre de saisies depuis la dernière remise à zéro (début d'essai).</summary>
+        public int GrabCount => grabCount;
+
+        /// <summary>Appelé à chaque saisie (par la manette ou la main indiquée).</summary>
+        public event Action<RotationGrabber> Taken;
+
+        /// <summary>Appelé à chaque relâchement.</summary>
+        public event Action<RotationGrabber> Given;
+
+        public void ResetGrabCount() => grabCount = 0;
 
         public Quaternion Rotation
         {
@@ -67,13 +81,23 @@ namespace CEIM
         {
             if (!enabled || currentGrabber != null) return false;
             currentGrabber = grabber;
+            grabCount++;
+            Taken?.Invoke(grabber);
             return true;
+        }
+
+        /// <summary>Oblige la manette ou la main qui tient la pièce à la lâcher (fin du temps limité).</summary>
+        public void ForceRelease()
+        {
+            if (currentGrabber != null) currentGrabber.ForceRelease();
         }
 
         /// <summary>Le grabber qui tenait la pièce la relâche.</summary>
         public void Give(RotationGrabber grabber)
         {
-            if (currentGrabber == grabber) currentGrabber = null;
+            if (currentGrabber != grabber) return;
+            currentGrabber = null;
+            Given?.Invoke(grabber);
         }
     }
 }

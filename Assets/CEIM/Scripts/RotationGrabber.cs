@@ -34,6 +34,7 @@ namespace CEIM
         [Header("État (lecture seule, pour le débogage)")]
         [SerializeField] private bool canGrab;
         [SerializeField] private bool isHolding;
+        [SerializeField] private bool frozen; // relâchement commencé : la pièce ne tourne plus
 
         private bool wasPressed;
         private Quaternion sourceAtGrab;
@@ -57,7 +58,8 @@ namespace CEIM
         {
             Release();
             canGrab = false;
-            wasPressed = false;
+            // À la réactivation (début d'essai), un appui déjà maintenu ne saisit pas : il faudra relâcher puis rappuyer.
+            wasPressed = true;
         }
 
         // LateUpdate : les poses des manettes et des mains sont à jour pour cette image.
@@ -79,7 +81,13 @@ namespace CEIM
             else
             {
                 if (!pressed) Release(); // relâchement, ou perte du suivi
-                else ApplyRotation();
+                else if (signal.IsReleasing) frozen = true;
+                else
+                {
+                    // Les doigts se referment sans avoir relâché : on repart de la position actuelle, sans saut.
+                    if (frozen) { TakeReferences(); frozen = false; }
+                    ApplyRotation();
+                }
             }
 
             wasPressed = pressed;
@@ -118,15 +126,29 @@ namespace CEIM
             if (!piece.TryTake(this)) return;
             isHolding = true;
             canGrab = false;
+            frozen = false;
+            TakeReferences();
+        }
+
+        /// <summary>Mémorise les orientations de la main et de la pièce, point de départ de la rotation.</summary>
+        private void TakeReferences()
+        {
             sourceAtGrab = rotationSource.rotation;
             pieceAtGrab = piece.Rotation;
             leverAtGrab = Lever();
         }
 
+        /// <summary>
+        /// Lâche la pièce sur demande (fin du temps limité). Pour la reprendre, il faudra un nouvel appui
+        /// ou un nouveau pincement.
+        /// </summary>
+        public void ForceRelease() => Release();
+
         private void Release()
         {
             if (!isHolding) return;
             isHolding = false;
+            frozen = false;
             piece.Give(this);
         }
 

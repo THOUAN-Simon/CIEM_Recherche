@@ -17,5 +17,11 @@ namespace CEIM
 
         /// <summary>Point (monde) utilisé pour savoir si on est assez près de la pièce.</summary>
         public abstract Vector3 GrabPoint { get; }
+
+        /// <summary>
+        /// Vrai quand le geste de relâchement a commencé sans être terminé : la pièce ne doit plus tourner.
+        /// Utilisé par le pincement (décision n° 24) ; faux par défaut (manette).
+        /// </summary>
+        public virtual bool IsReleasing => false;
     }
 }
