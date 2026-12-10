@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 453ded588196585ab0d3ddae8f7c40eb, type: 3}
+  m_Name: ExperimentConfig
+  m_EditorClassIdentifier: Assembly-CSharp::RotationExperiment.ExperimentConfig
+  participantPrefix: P
+  participantIdDigits: 2
+  orderAssignment: 0
+  autoIncrementParticipant: 1
+  orientationMode: 0
+  trialsPerBlock: 5
+  minStartOffsetDeg: 30
+  maxStartOffsetDeg: 180
+  sameOrientationsForBothTechniques: 1
+  reproducibleRandom: 1
+  recordedTrials:
+  - angleDeg: 90
+    axis: {x: 0, y: 1, z: 0}
+  - angleDeg: 180
+    axis: {x: 1, y: 0, z: 0}
+  - angleDeg: 45
+    axis: {x: 0, y: 0, z: 1}
+  - angleDeg: 135
+    axis: {x: 1, y: 1, z: 0}
+  - angleDeg: 180
+    axis: {x: 0, y: 1, z: 1}
+  trainingTrials:
+  - angleDeg: 60
+    axis: {x: 0, y: 1, z: 0}
+  - angleDeg: 120
+    axis: {x: 1, y: 0, z: 0}
+  - angleDeg: 75
+    axis: {x: 0, y: 0, z: 1}
+  useSceneRotationAsInitial: 1
+  initialEulerAngles: {x: 0, y: 0, z: 0}
+  trialOrder: 1
+  trainingAutoEndAfterTrials: 0
+  symmetryEulerAngles: []
+  validationMode: 0
+  alignmentToleranceDeg: 10
+  autoValidateDwellSec: 0.75
+  requireGrabBeforeValidation: 1
+  maxTrialDurationSec: 60
+  interTrialDelaySec: 1.5
+  clutchCountIncludesFirstGrab: 0
+  regrabMergeWindowSec: 0.12
+  alignmentFeedbackInTraining: 1
+  alignmentFeedbackInRecording: 0
+  dataFolderName: ExperimentData
+  columnSeparator: ;
+  decimalSeparator: 0
+  writeUtf8Bom: 1
+  appendToGlobalFile: 1
+  logKinematics: 1
+  kinematicsSampleRateHz: 30
+  msgSetup: "Bienvenue. L'exp\xE9rimentateur va lancer l'exp\xE9rience."
+  msgTrainingController: "ENTRA\xCENEMENT \u2014 Manette\nSaisissez la pi\xE8ce (g\xE2chette
+    lat\xE9rale) et alignez-la avec la pi\xE8ce fant\xF4me."
+  msgTrainingHand: "ENTRA\xCENEMENT \u2014 Main virtuelle\nPincez la pi\xE8ce (pouce
+    + index) et alignez-la avec la pi\xE8ce fant\xF4me."
+  msgRecordingStart: "C'est parti ! Alignez la pi\xE8ce avec le fant\xF4me le plus
+    rapidement et pr\xE9cis\xE9ment possible."
+  msgTrialInstruction: "Alignez la pi\xE8ce avec le fant\xF4me, puis validez."
+  msgInterTrial: "Essai suivant\u2026"
+  msgBlock1Finished: "Bloc termin\xE9.\nVous pouvez retirer le casque pour remplir
+    le questionnaire (SUS + NASA-TLX)."
+  msgBlock2Finished: "Bloc termin\xE9.\nVous pouvez retirer le casque pour remplir
+    le questionnaire (SUS + NASA-TLX + Incarnation)."
+  msgFinished: "Exp\xE9rience termin\xE9e. Merci beaucoup !\nQuestionnaire final
+    (pr\xE9f\xE9rence) puis d\xE9briefing."
