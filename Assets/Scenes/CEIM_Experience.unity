@@ -4370,8 +4370,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CEIM.ExperimentSettings
   defaultOrder: 0
   defaultParticipant: 1
-  trainingTrials: 2
-  recordedTrials: 2
+  trainingTrials: 3
+  recordedTrials: 5
   trainingAngles:
   - 45
   - 90
@@ -4384,7 +4384,7 @@ MonoBehaviour:
   - 120
   seed: 2026
   useTimeLimit: 1
-  timeLimitSeconds: 15
+  timeLimitSeconds: 60
   showRemainingTime: 1
 --- !u!114 &1423557021
 MonoBehaviour:
