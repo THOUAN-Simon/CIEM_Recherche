@@ -1,3 +1,4 @@
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -5,9 +6,11 @@ namespace CEIM
 {
     /// <summary>
     /// Écran de préparation de l'expérimentateur (fenêtre flottante, avant de donner le casque) :
-    /// numéro de participant (P01…) et ordre des techniques. Les valeurs de départ viennent d'ExperimentSettings.
-    /// Boutons d'interface classiques, visés au rayon de la manette et validés à la gâchette :
-    /// leur OnClick (dans l'Inspector) appelle Minus, Plus, ToggleOrder ou Validate.
+    /// numéro de participant (P01…), ordre des techniques et dimensions de la zone de marche.
+    /// Les valeurs de départ viennent d'ExperimentSettings et de WalkZone (Inspector) ; rien n'est sauvegardé.
+    /// Boutons d'interface classiques, visés au rayon de la manette et validés à la gâchette : leur OnClick
+    /// (dans l'Inspector) appelle Minus, Plus, ToggleOrder, WidthMinus, WidthPlus, DepthMinus, DepthPlus ou Validate.
+    /// Pendant la préparation, les murs de sécurité sont entièrement visibles.
     /// Les rayons des manettes ne sont actifs que pendant la préparation.
     /// Après « Valider », la fenêtre se masque et l'expérience démarre. Aucune donnée nominative.
     /// </summary>
@@ -15,17 +18,23 @@ namespace CEIM
     {
         [SerializeField] private ExperimentManager manager;
         [SerializeField] private ExperimentSettings settings;
+        [SerializeField] private WalkZone walkZone;
+        [SerializeField] private SafetyWalls safetyWalls;
 
         [Header("Textes")]
         [SerializeField] private TMP_Text participantText;
         [Tooltip("Libellé du bouton d'ordre : affiche l'ordre choisi.")]
         [SerializeField] private TMP_Text orderText;
+        [Tooltip("Affiche les dimensions de la zone de marche.")]
+        [SerializeField] private TMP_Text zoneText;
 
         [Tooltip("Rayons des manettes (Left/Right NearFarInteractor du rig), désactivés dans la scène : " +
                  "activés pendant la préparation, désactivés après Valider.")]
         [SerializeField] private GameObject[] rays;
 
         private const int MaxParticipant = 99;
+        private const float ZoneStep = 0.1f;
+        private const float MaxZoneSize = 10f;
         private int participant;
         private TechniqueOrder order;
 
@@ -35,6 +44,9 @@ namespace CEIM
             else if (settings == null) Fail("Settings");
             else if (participantText == null) Fail("Participant Text");
             else if (orderText == null) Fail("Order Text");
+            else if (walkZone == null) Fail("Walk Zone");
+            else if (safetyWalls == null) Fail("Safety Walls");
+            else if (zoneText == null) Fail("Zone Text");
             else if (rays == null || rays.Length == 0) Fail("Rays");
             else foreach (var r in rays) if (r == null) { Fail("Rays (élément vide)"); break; }
         }
@@ -51,6 +63,7 @@ namespace CEIM
             participant = settings.DefaultParticipant;
             order = settings.DefaultOrder;
             SetRays(true);
+            safetyWalls.ShowAll = true;
             Refresh();
         }
 
@@ -64,10 +77,26 @@ namespace CEIM
             Refresh();
         }
 
+        public void WidthMinus() => ResizeZone(-ZoneStep, 0f);
+        public void WidthPlus() => ResizeZone(ZoneStep, 0f);
+        public void DepthMinus() => ResizeZone(0f, -ZoneStep);
+        public void DepthPlus() => ResizeZone(0f, ZoneStep);
+
+        private void ResizeZone(float dWidth, float dDepth)
+        {
+            // Arrondi au décimètre pour éviter les erreurs d'accumulation (2,0000001 m).
+            float w = Mathf.Clamp(Mathf.Round((walkZone.Width + dWidth) * 10f) / 10f, WalkZone.MinSize, MaxZoneSize);
+            float d = Mathf.Clamp(Mathf.Round((walkZone.Depth + dDepth) * 10f) / 10f, WalkZone.MinSize, MaxZoneSize);
+            walkZone.SetSize(w, d);
+            Refresh();
+        }
+
         public void Validate()
         {
             if (!enabled) return;
             SetRays(false);
+            safetyWalls.ShowAll = false;
+            Debug.Log($"[{name}] Zone de marche : {walkZone.Width:0.0} × {walkZone.Depth:0.0} m.", this);
             manager.ValidateSetup(participant, order);
             gameObject.SetActive(false);
         }
@@ -77,10 +106,14 @@ namespace CEIM
             foreach (var r in rays) r.SetActive(active);
         }
 
+        // Virgule décimale, quelle que soit la langue du casque.
+        private static string Metres(float v) => v.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',');
+
         private void Refresh()
         {
             participantText.text = $"Participant P{participant:00}";
             orderText.text = order == TechniqueOrder.MM_puis_MH ? "Ordre : MM puis MH" : "Ordre : MH puis MM";
+            zoneText.text = $"Zone : {Metres(walkZone.Width)} × {Metres(walkZone.Depth)} m (largeur × profondeur)";
         }
     }
 }
