@@ -6895,6 +6895,7 @@ GameObject:
   - component: {fileID: 1423557020}
   - component: {fileID: 1423557021}
   - component: {fileID: 1423557022}
+  - component: {fileID: 1423557023}
   m_Layer: 0
   m_Name: Experience
   m_TagString: Untagged
@@ -6931,7 +6932,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CEIM.ExperimentSettings
   defaultOrder: 0
   defaultParticipant: 1
-  trainingTrials: 3
+  trainingTrials: 2
   recordedTrials: 5
   trainingAngles:
   - 45
@@ -6945,7 +6946,8 @@ MonoBehaviour:
   - 120
   seed: 2026
   useTimeLimit: 1
-  timeLimitSeconds: 60
+  trainingTimeLimit: 15
+  recordedTimeLimit: 25
   showRemainingTime: 1
 --- !u!114 &1423557021
 MonoBehaviour:
@@ -6990,12 +6992,36 @@ MonoBehaviour:
   continueZone: {fileID: 1557258034}
   delayBetweenTrials: 1
   delayAfterTimeOut: 5
+  restartAfterEnd: 1
+  restartDelay: 15
   state: 0
   participantId: 
   order: 0
   block: 0
   technique: 0
   trialNumber: 0
+--- !u!114 &1423557023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423557018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b961bc63a9fe9f14a83cc02cd05fa55b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CEIM.StationHeight
+  manager: {fileID: 1423557022}
+  head: {fileID: 394809105}
+  station: {fileID: 117010941}
+  piece: {fileID: 751992194}
+  pieceBelowEyes: 0.33
+  maxOffset: 0.3
+  measuring: 0
+  sampleCount: 0
+  eyeHeight: NaN
+  offset: 0
 --- !u!1 &1430986464
 GameObject:
   m_ObjectHideFlags: 0
@@ -8077,6 +8103,113 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!1 &1523937526
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1523937527}
+  - component: {fileID: 1523937528}
+  - component: {fileID: 1523937529}
+  - component: {fileID: 1523937530}
+  m_Layer: 0
+  m_Name: Enregistrement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1523937527
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523937526}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.04549, y: -0, z: 0.93196}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1523937528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523937526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 323ed3bc00893dc40a63a4de7ae4d665, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CEIM.ResultsCsv
+  manager: {fileID: 1423557022}
+  trialRunner: {fileID: 1423557021}
+  stationHeight: {fileID: 1423557023}
+  folderName: Donnees
+  participantFilePath: 
+  dailyFilePath: 
+  linesWritten: 0
+--- !u!114 &1523937529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523937526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0abe72b5d9032449b7eead0cff6c3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CEIM.EventsCsv
+  manager: {fileID: 1423557022}
+  trialRunner: {fileID: 1423557021}
+  piece: {fileID: 751992195}
+  stationHeight: {fileID: 1423557023}
+  signalsMM:
+  - {fileID: 751487160}
+  - {fileID: 402047540}
+  signalsMH:
+  - {fileID: 442511710}
+  - {fileID: 946881578}
+  folderName: Donnees
+  filePath: 
+  linesWritten: 0
+--- !u!114 &1523937530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1523937526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e20ec4b3ce6df84588ef0ac0a62710d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CEIM.KinematicsCsv
+  manager: {fileID: 1423557022}
+  trialRunner: {fileID: 1423557021}
+  piece: {fileID: 751992195}
+  ghost: {fileID: 539677275}
+  head: {fileID: 394809105}
+  controllerLeft: {fileID: 2108008926}
+  controllerRight: {fileID: 1696895126}
+  controllerSignalLeft: {fileID: 751487160}
+  controllerSignalRight: {fileID: 402047540}
+  wristLeft: {fileID: 849910324}
+  wristRight: {fileID: 592910497}
+  handSignalLeft: {fileID: 442511710}
+  handSignalRight: {fileID: 946881578}
+  samplesPerSecond: 10
+  folderName: Donnees
+  filePath: 
+  linesWritten: 0
 --- !u!1 &1557258025
 GameObject:
   m_ObjectHideFlags: 0
@@ -9911,7 +10044,7 @@ MonoBehaviour:
     temps, la derni\xE8re position de la pi\xE8ce est prise en compte. Cela n'a aucun
     effet sur les essais suivants."
   recordedAnnouncement: "Fin de l'entra\xEEnement.\nLes {nEssais} essais enregistr\xE9s
-    vont commencer."
+    vont commencer.\n{regleTemps}"
   timeOut: "Temps \xE9coul\xE9.\nLa derni\xE8re position de la pi\xE8ce est prise
     en compte. Cela n'a aucun effet sur les essais suivants."
   pause: "Fin du bloc \xAB {technique} \xBB.\nRetirez le casque pour remplir le questionnaire.\nQuand
@@ -11414,5 +11547,6 @@ SceneRoots:
   - {fileID: 25275033}
   - {fileID: 117010941}
   - {fileID: 1423557019}
+  - {fileID: 1523937527}
   - {fileID: 1457211895}
   - {fileID: 2042695109}

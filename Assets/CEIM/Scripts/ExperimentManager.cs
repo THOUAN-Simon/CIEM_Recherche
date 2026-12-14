@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace CEIM
     ///   pour chaque technique, dans l'ordre choisi :
     ///     ConsigneBloc → (Continuer) → Entrainement (N essais) → AnnonceEssais → (Continuer)
     ///     → EssaisEnregistres (N essais) → Pause (questionnaire) → (Continuer)   [pas de pause après le dernier bloc]
-    ///   Fin
+    ///   Fin → (après 'Restart Delay', si 'Restart After End') → Preparation, pour le participant suivant
     ///
     /// Seuls les grabbers de la technique en cours sont actifs, et seulement pendant les essais.
     /// « Continuer » : contact avec la zone 'Continue Zone' (le bouton de la fenêtre flottante),
@@ -42,6 +43,13 @@ namespace CEIM
         [Tooltip("Pause (s) après un essai terminé par le temps limité : le temps de lire le message.")]
         [SerializeField, Range(0f, 10f)] private float delayAfterTimeOut = 5f;
 
+        [Header("Boucle de fin")]
+        [Tooltip("Après l'état Fin, revenir à l'écran de préparation pour le participant suivant. " +
+                 "Les fichiers de données sont fermés dès l'état Fin, avant ce délai.")]
+        [SerializeField] private bool restartAfterEnd = true;
+        [Tooltip("Délai (s) entre l'état Fin et le retour à l'écran de préparation.")]
+        [SerializeField, Range(0f, 120f)] private float restartDelay = 15f;
+
         [Header("État (lecture seule, pour le débogage)")]
         [SerializeField] private ExperimentState state = ExperimentState.Preparation;
         [SerializeField] private string participantId;  // P01, P02…
@@ -56,12 +64,32 @@ namespace CEIM
         public Technique CurrentTechnique => technique;
         public int TrialNumber => trialNumber;
 
+        /// <summary>Date et heure du début de la passation (« Valider » dans l'écran de préparation).</summary>
+        public DateTime SessionStart => sessionStart;
+
+        /// <summary>
+        /// Temps (s) écoulé depuis le début de la passation, horloge réelle. Base de temps commune
+        /// aux fichiers d'événements et de cinématique.
+        /// </summary>
+        public double SessionTime => Time.realtimeSinceStartupAsDouble - sessionStartRealtime;
+
+        /// <summary>Appelé à chaque changement d'état. Pour l'export CSV.</summary>
+        public event Action<ExperimentState> StateChanged;
+
+        /// <summary>Appelé quand la passation commence (participant et ordre fixés). Pour l'export CSV.</summary>
+        public event Action SessionStarted;
+
+        /// <summary>Appelé quand la passation se termine (état Fin). Pour l'export CSV.</summary>
+        public event Action SessionEnded;
+
         /// <summary>Résultats des essais enregistrés (pas de l'entraînement), pour l'export CSV de l'étape 3.</summary>
         public IReadOnlyList<TrialResult> RecordedResults => recordedResults;
 
         private readonly List<TrialResult> recordedResults = new List<TrialResult>();
         private bool continueRequested;
         private bool setupValidated;
+        private DateTime sessionStart;
+        private double sessionStartRealtime;
 
         private void Awake()
         {
@@ -123,8 +151,27 @@ namespace CEIM
 
         private IEnumerator Run()
         {
+            while (true)
+            {
+                yield return RunSession();
+                if (!restartAfterEnd) yield break;
+                yield return new WaitForSeconds(restartDelay);
+            }
+        }
+
+        // Une passation complète, de la préparation à la fin.
+        private IEnumerator RunSession()
+        {
+            setupValidated = false;
+            continueRequested = false;
+            recordedResults.Clear();
+            block = 1;
+            trialNumber = 0;
             SetState(ExperimentState.Preparation);
             yield return new WaitUntil(() => setupValidated);
+            sessionStart = DateTime.Now;
+            sessionStartRealtime = Time.realtimeSinceStartupAsDouble;
+            SessionStarted?.Invoke();
 
             for (block = 1; block <= 2; block++)
             {
@@ -155,6 +202,7 @@ namespace CEIM
             block = 2; // la boucle s'arrête à 3 : on garde l'affichage du dernier bloc
             SetState(ExperimentState.Fin);
             Debug.Log($"[{name}] Fin : {participantId}, {recordedResults.Count} essai(s) enregistré(s).", this);
+            SessionEnded?.Invoke();
         }
 
         private Technique TechniqueOfBlock(int b)
@@ -194,6 +242,7 @@ namespace CEIM
         {
             state = s;
             Debug.Log($"[{name}] État : {s} | {participantId} | bloc {block} | technique {technique} | ordre {order}", this);
+            StateChanged?.Invoke(s);
         }
 
         /// <summary>Active les grabbers de la technique indiquée, désactive tous les autres (null = aucun).</summary>

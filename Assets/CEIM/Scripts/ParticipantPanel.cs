@@ -44,7 +44,7 @@ namespace CEIM
             "est prise en compte. Cela n'a aucun effet sur les essais suivants.";
 
         [SerializeField, TextArea(2, 6)] private string recordedAnnouncement =
-            "Fin de l'entraînement.\nLes {nEssais} essais enregistrés vont commencer.";
+            "Fin de l'entraînement.\nLes {nEssais} essais enregistrés vont commencer.{regleTemps}";
 
         [SerializeField, TextArea(2, 6)] private string timeOut =
             "Temps écoulé.\nLa dernière position de la pièce est prise en compte. " +
@@ -143,7 +143,18 @@ namespace CEIM
                 .Replace("{geste}", mm ? gestureMM : gestureMH)
                 .Replace("{nEntrainement}", settings.TrialCount(TrialSeries.Entrainement).ToString())
                 .Replace("{nEssais}", settings.TrialCount(TrialSeries.Enregistre).ToString())
-                .Replace("{duree}", Mathf.RoundToInt(settings.TimeLimitSeconds).ToString());
+                .Replace("{duree}", Mathf.RoundToInt(settings.TimeLimit(CurrentSeries())).ToString());
+        }
+
+        // Série en cours ou annoncée : l'entraînement jusqu'à sa fin, puis les essais enregistrés.
+        private TrialSeries CurrentSeries()
+        {
+            var s = manager.State;
+            return s == ExperimentManager.ExperimentState.Preparation
+                   || s == ExperimentManager.ExperimentState.ConsigneBloc
+                   || s == ExperimentManager.ExperimentState.Entrainement
+                ? TrialSeries.Entrainement
+                : TrialSeries.Enregistre;
         }
     }
 }

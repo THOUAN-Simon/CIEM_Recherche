@@ -5,6 +5,7 @@ Obj/
 Builds/
 UserSettings/
 Docs/
+ExperimentData/
 .vs/
 *.csproj
 *.sln

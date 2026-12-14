@@ -31,6 +31,9 @@ namespace CEIM
         [SerializeField] private float remaining;
         [SerializeField] private float currentErrorDeg;
 
+        /// <summary>Appelé au début de chaque essai, une fois la pièce placée (angle initial connu).</summary>
+        public event Action<TrialResult> Started;
+
         /// <summary>Appelé à la fin de chaque essai.</summary>
         public event Action<TrialResult> Finished;
 
@@ -44,6 +47,7 @@ namespace CEIM
 
         private TrialResult current;
         private float startTime;
+        private float timeLimit; // durée limite de l'essai en cours (dépend de la série)
         private bool wasTouched;
 
         private void Awake()
@@ -88,9 +92,11 @@ namespace CEIM
                 InitialAngleDeg = Quaternion.Angle(piece.Rotation, ghost.rotation),
             };
             elapsed = 0f;
-            remaining = settings.TimeLimitSeconds;
+            timeLimit = settings.TimeLimit(series);
+            remaining = timeLimit;
             wasTouched = validationZone.IsTouched; // un contact déjà en cours ne compte pas
             state = TrialState.AttentePremiereSaisie;
+            Started?.Invoke(current);
         }
 
         private void OnPieceTaken(RotationGrabber grabber)
@@ -110,11 +116,11 @@ namespace CEIM
 
             if (state != TrialState.EnCours) return;
             elapsed = Time.time - startTime;
-            remaining = Mathf.Max(0f, settings.TimeLimitSeconds - elapsed);
+            remaining = Mathf.Max(0f, timeLimit - elapsed);
 
-            if (settings.UseTimeLimit && elapsed >= settings.TimeLimitSeconds)
+            if (settings.UseTimeLimit && elapsed >= timeLimit)
             {
-                elapsed = settings.TimeLimitSeconds;
+                elapsed = timeLimit;
                 piece.ForceRelease();
                 Finish(TrialEndCause.TempsEcoule);
             }

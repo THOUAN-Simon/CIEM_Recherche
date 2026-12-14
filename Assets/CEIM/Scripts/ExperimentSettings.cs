@@ -20,7 +20,7 @@ namespace CEIM
         [SerializeField, Range(1, 99)] private int defaultParticipant = 1;
 
         [Header("Nombre d'essais par technique")]
-        [SerializeField, Min(0)] private int trainingTrials = 3;
+        [SerializeField, Min(0)] private int trainingTrials = 2;
         [SerializeField, Min(1)] private int recordedTrials = 5;
 
         [Header("Écarts angulaires de départ (degrés), dans l'ordre de présentation")]
@@ -36,14 +36,20 @@ namespace CEIM
 
         [Header("Temps limité (compté depuis la 1re saisie)")]
         [SerializeField] private bool useTimeLimit = false;
-        [SerializeField, Min(1f)] private float timeLimitSeconds = 60f;
+        [Tooltip("Durée (s) de chaque essai d'entraînement.")]
+        [SerializeField, Min(1f)] private float trainingTimeLimit = 15f;
+        [Tooltip("Durée (s) de chaque essai enregistré.")]
+        [SerializeField, Min(1f)] private float recordedTimeLimit = 25f;
         [Tooltip("Afficher le temps restant au participant (utilisé par l'interface, étape 2d).")]
         [SerializeField] private bool showRemainingTime = true;
 
         public TechniqueOrder DefaultOrder => defaultOrder;
         public int DefaultParticipant => defaultParticipant;
         public bool UseTimeLimit => useTimeLimit;
-        public float TimeLimitSeconds => timeLimitSeconds;
+
+        /// <summary>Durée limite (s) d'un essai de la série indiquée.</summary>
+        public float TimeLimit(TrialSeries series) =>
+            series == TrialSeries.Entrainement ? trainingTimeLimit : recordedTimeLimit;
         public bool ShowRemainingTime => showRemainingTime;
         public int Seed => seed;
 

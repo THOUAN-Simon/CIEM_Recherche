@@ -13,6 +13,8 @@ namespace CEIM
     /// Pendant la préparation, les murs de sécurité sont entièrement visibles.
     /// Les rayons des manettes ne sont actifs que pendant la préparation.
     /// Après « Valider », la fenêtre se masque et l'expérience démarre. Aucune donnée nominative.
+    /// Boucle de fin : quand ExperimentManager revient à l'état Preparation, la fenêtre réapparaît avec
+    /// le participant suivant ; l'ordre et la zone de marche restent ceux qui ont été réglés.
     /// </summary>
     public class SetupPanel : MonoBehaviour
     {
@@ -49,6 +51,26 @@ namespace CEIM
             else if (zoneText == null) Fail("Zone Text");
             else if (rays == null || rays.Length == 0) Fail("Rays");
             else foreach (var r in rays) if (r == null) { Fail("Rays (élément vide)"); break; }
+
+            // Abonnement dans Awake : la fenêtre est masquée pendant la passation, mais doit entendre le retour à la préparation.
+            if (enabled) manager.StateChanged += OnStateChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (manager != null) manager.StateChanged -= OnStateChanged;
+        }
+
+        // Boucle de fin : retour à la préparation pour le participant suivant (pas au lancement, la fenêtre est déjà visible).
+        private void OnStateChanged(ExperimentManager.ExperimentState s)
+        {
+            if (s != ExperimentManager.ExperimentState.Preparation || gameObject.activeSelf) return;
+            participant = Mathf.Min(MaxParticipant, participant + 1);
+            gameObject.SetActive(true);
+            SetRays(true);
+            safetyWalls.ShowAll = true;
+            Refresh();
+            Debug.Log($"[{name}] Retour à la préparation : participant P{participant:00}, ordre {order}.", this);
         }
 
         private void Fail(string field)
