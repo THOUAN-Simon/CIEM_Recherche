@@ -13,8 +13,10 @@ namespace CEIM
     /// Pendant la préparation, les murs de sécurité sont entièrement visibles.
     /// Les rayons des manettes ne sont actifs que pendant la préparation.
     /// Après « Valider », la fenêtre se masque et l'expérience démarre. Aucune donnée nominative.
+    /// Ordre : proposé selon le numéro (ExperimentSettings.DefaultOrderFor : parité de P si 'Order By Parity'),
+    /// recalculé quand le numéro change ; le bouton d'ordre impose l'autre ordre, signalé « (hors parité) ».
     /// Boucle de fin : quand ExperimentManager revient à l'état Preparation, la fenêtre réapparaît avec
-    /// le participant suivant ; l'ordre et la zone de marche restent ceux qui ont été réglés.
+    /// le participant suivant et l'ordre qui correspond à son numéro ; la zone de marche reste celle qui a été réglée.
     /// </summary>
     public class SetupPanel : MonoBehaviour
     {
@@ -66,6 +68,7 @@ namespace CEIM
         {
             if (s != ExperimentManager.ExperimentState.Preparation || gameObject.activeSelf) return;
             participant = Mathf.Min(MaxParticipant, participant + 1);
+            order = settings.DefaultOrderFor(participant);
             gameObject.SetActive(true);
             SetRays(true);
             safetyWalls.ShowAll = true;
@@ -83,15 +86,23 @@ namespace CEIM
         {
             if (!enabled) return;
             participant = settings.DefaultParticipant;
-            order = settings.DefaultOrder;
+            order = settings.DefaultOrderFor(participant);
             SetRays(true);
             safetyWalls.ShowAll = true;
             Refresh();
         }
 
-        public void Minus() { participant = Mathf.Max(1, participant - 1); Refresh(); }
+        public void Minus() => SetParticipant(Mathf.Max(1, participant - 1));
 
-        public void Plus() { participant = Mathf.Min(MaxParticipant, participant + 1); Refresh(); }
+        public void Plus() => SetParticipant(Mathf.Min(MaxParticipant, participant + 1));
+
+        // Changer de numéro repropose l'ordre qui lui correspond.
+        private void SetParticipant(int p)
+        {
+            participant = p;
+            order = settings.DefaultOrderFor(participant);
+            Refresh();
+        }
 
         public void ToggleOrder()
         {
@@ -135,6 +146,7 @@ namespace CEIM
         {
             participantText.text = $"Participant P{participant:00}";
             orderText.text = order == TechniqueOrder.MM_puis_MH ? "Ordre : MM puis MH" : "Ordre : MH puis MM";
+            if (settings.OrderByParity && order != settings.DefaultOrderFor(participant)) orderText.text += " (hors parité)";
             zoneText.text = $"Zone : {Metres(walkZone.Width)} × {Metres(walkZone.Depth)} m (largeur × profondeur)";
         }
     }

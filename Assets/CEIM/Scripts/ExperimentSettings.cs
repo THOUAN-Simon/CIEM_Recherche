@@ -16,6 +16,9 @@ namespace CEIM
     public class ExperimentSettings : MonoBehaviour
     {
         [Header("Valeurs par défaut de l'écran de préparation (modifiables dans le casque)")]
+        [Tooltip("P impair → MM puis MH, P pair → MH puis MM. Décoché : 'Default Order' pour tous les participants.")]
+        [SerializeField] private bool orderByParity = true;
+        [Tooltip("Ordre proposé à tous les participants si 'Order By Parity' est décoché.")]
         [SerializeField] private TechniqueOrder defaultOrder = TechniqueOrder.MM_puis_MH;
         [SerializeField, Range(1, 99)] private int defaultParticipant = 1;
 
@@ -43,8 +46,15 @@ namespace CEIM
         [Tooltip("Afficher le temps restant au participant (utilisé par l'interface, étape 2d).")]
         [SerializeField] private bool showRemainingTime = true;
 
-        public TechniqueOrder DefaultOrder => defaultOrder;
         public int DefaultParticipant => defaultParticipant;
+        public bool OrderByParity => orderByParity;
+
+        /// <summary>Ordre proposé pour ce numéro de participant : selon la parité, ou 'Default Order'.</summary>
+        public TechniqueOrder DefaultOrderFor(int participant)
+        {
+            if (!orderByParity) return defaultOrder;
+            return participant % 2 == 1 ? TechniqueOrder.MM_puis_MH : TechniqueOrder.MH_puis_MM;
+        }
         public bool UseTimeLimit => useTimeLimit;
 
         /// <summary>Durée limite (s) d'un essai de la série indiquée.</summary>

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CEIM
 {
     /// <summary>
-    /// Zone que l'on touche avec la manette ou le bout de l'index (ex. ZoneValidation).
+    /// Zone que l'on touche avec la manette ou le bout de l'index (ex. boutons Continuer et Valider).
     /// Pas de physique : on mesure la distance entre chaque « toucheur » assigné et le collider de la zone.
     /// Un toucheur inactif (ex. main cachée quand on tient les manettes) est ignoré.
     /// L'événement Touched est déclenché au début d'un contact (garder le doigt dessus ne le répète pas).

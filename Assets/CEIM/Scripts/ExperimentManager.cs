@@ -122,7 +122,7 @@ namespace CEIM
                 enabled = false;
                 return;
             }
-            order = settings.DefaultOrder;
+            order = settings.DefaultOrderFor(settings.DefaultParticipant);
             participantId = FormatId(settings.DefaultParticipant);
             continueZone.Touched += Continue;
             EnableGrabbers(null);

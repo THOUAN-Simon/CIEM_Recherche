@@ -36,7 +36,7 @@ namespace CEIM
         [SerializeField, TextArea(4, 12)] private string blockInstructions =
             "Alignez la pièce avec le fantôme le plus rapidement et précisément possible.\n\n" +
             "Saisissez la pièce {geste}. Vous pouvez la reprendre autant de fois que nécessaire.\n" +
-            "Quand vous avez terminé, lâchez la pièce puis touchez la sphère de validation.\n\n" +
+            "Quand vous avez terminé, lâchez la pièce puis touchez le bouton Valider.\n\n" +
             "Vous commencez par {nEntrainement} essais d'entraînement.{regleTemps}";
 
         [SerializeField, TextArea(2, 6)] private string timeRule =

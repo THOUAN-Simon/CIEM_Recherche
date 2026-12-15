@@ -7,7 +7,7 @@ namespace CEIM
     /// <summary>
     /// Adapte la hauteur de la station à chaque participant (décision n° 49) :
     /// pendant la première consigne de la passation, la hauteur de la tête est relevée à chaque image ;
-    /// quand le participant touche « Commencer », la station (pièce, fantôme, zone de validation, fenêtres)
+    /// quand le participant touche « Commencer », la station (pièce, fantôme, bouton Valider, fenêtres)
     /// est montée ou descendue pour que la pièce soit 'Piece Below Eyes' sous ses yeux. La hauteur des yeux retenue
     /// est le 90e centile des relevés : se pencher ou s'accroupir ne fait que baisser la tête, la valeur haute
     /// correspond à la position debout (il suffit que le participant se tienne droit une partie du temps).
@@ -23,7 +23,7 @@ namespace CEIM
         [Tooltip("La caméra du casque (Main Camera, dans le XR Origin).")]
         [SerializeField] private Transform head;
 
-        [Tooltip("L'objet Station (parent de la pièce, du fantôme, de la zone de validation et des fenêtres).")]
+        [Tooltip("L'objet Station (parent de la pièce, du fantôme, du bouton Valider et des fenêtres).")]
         [SerializeField] private Transform station;
 
         [Tooltip("La pièce (Station > Piece) : sa hauteur sert de repère.")]
