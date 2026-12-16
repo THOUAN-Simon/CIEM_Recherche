@@ -7953,6 +7953,7 @@ MonoBehaviour:
   - 60
   - 120
   seed: 2026
+  chainGhost: 1
   useTimeLimit: 1
   trainingTimeLimit: 15
   recordedTimeLimit: 25
@@ -9910,15 +9911,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 08fcadc3cde4bd8429520aba143bd05d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 150
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 08fcadc3cde4bd8429520aba143bd05d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 150
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 08fcadc3cde4bd8429520aba143bd05d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 150
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 08fcadc3cde4bd8429520aba143bd05d, type: 3}
       propertyPath: m_LocalPosition.x

@@ -5,7 +5,8 @@ namespace CEIM
 {
     /// <summary>
     /// Déroule UN essai :
-    ///   1. place la pièce à son orientation de départ (OrientationSeries) ;
+    ///   1. oriente le fantôme (fixe, ou enchaîné : voir ExperimentSettings.ChainGhost), puis place la pièce
+    ///      à son orientation de départ (OrientationSeries) ;
     ///   2. attend la 1re saisie, qui lance le chrono ;
     ///   3. termine quand la pièce est relâchée et que le bouton Valider est touché (nouveau contact),
     ///      ou quand le temps limité est écoulé (la dernière orientation de la pièce est mesurée) ;
@@ -53,6 +54,7 @@ namespace CEIM
         private float startTime;
         private float timeLimit; // durée limite de l'essai en cours (dépend de la série)
         private bool wasTouched;
+        private Quaternion baseGhostRotation; // orientation réglée sur Station > Fantome (1er essai de chaque série)
 
         private void Awake()
         {
@@ -67,7 +69,11 @@ namespace CEIM
                                "(sinon le bouton resterait actif quand la fenêtre est masquée).", this);
                 enabled = false;
             }
-            if (enabled) validationWindow.SetActive(false); // masquée hors des essais
+            if (enabled)
+            {
+                validationWindow.SetActive(false); // masquée hors des essais
+                baseGhostRotation = ghost.rotation;
+            }
         }
 
         private void Fail(string field)
@@ -93,6 +99,9 @@ namespace CEIM
         {
             float angle = settings.Angle(series, index);
             Vector3 axis = OrientationSeries.Axis(settings.Seed, technique, series, index);
+            ghost.rotation = settings.ChainGhost
+                ? OrientationSeries.GhostRotation(baseGhostRotation, settings, technique, series, index)
+                : baseGhostRotation;
             piece.Rotation = OrientationSeries.StartRotation(ghost.rotation, angle, axis);
             piece.ResetGrabCount();
 
@@ -101,6 +110,7 @@ namespace CEIM
                 Technique = technique,
                 Series = series,
                 TrialNumber = index + 1,
+                GhostRotation = ghost.rotation,
                 InitialAngleDeg = Quaternion.Angle(piece.Rotation, ghost.rotation),
             };
             elapsed = 0f;

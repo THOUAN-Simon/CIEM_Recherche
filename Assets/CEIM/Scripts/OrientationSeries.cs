@@ -32,6 +32,20 @@ namespace CEIM
         public static Quaternion StartRotation(Quaternion target, float angleDeg, Vector3 axis) =>
             Quaternion.AngleAxis(angleDeg, axis) * target;
 
+        /// <summary>
+        /// Orientation du fantôme (la cible) à l'essai 'index' d'une série, quand le fantôme est enchaîné :
+        /// essai 0 = 'baseRotation' ; essai k = orientation de départ de la pièce à l'essai k - 1.
+        /// Recalculée depuis le début de la série : ne dépend que de (base, graine, technique, série, index).
+        /// </summary>
+        public static Quaternion GhostRotation(Quaternion baseRotation, ExperimentSettings settings,
+                                               Technique technique, TrialSeries series, int index)
+        {
+            Quaternion ghost = baseRotation;
+            for (int k = 0; k < index; k++)
+                ghost = StartRotation(ghost, settings.Angle(series, k), Axis(settings.Seed, technique, series, k));
+            return ghost;
+        }
+
         // Mélange d'entiers (variante de « murmur3 finalizer »), déterministe sur toutes les plateformes.
         private static uint Hash(uint a, uint b, uint c, uint d)
         {

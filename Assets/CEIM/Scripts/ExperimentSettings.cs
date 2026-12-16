@@ -37,6 +37,12 @@ namespace CEIM
         [Tooltip("Graine fixe, indépendante du participant. La changer change tous les axes.")]
         [SerializeField] private int seed = 2026;
 
+        [Header("Fantôme")]
+        [Tooltip("Coché : au 1er essai de chaque série, le fantôme a l'orientation réglée sur Station > Fantome ; " +
+                 "à l'essai suivant, il prend l'orientation de départ de la pièce de l'essai précédent. " +
+                 "Décoché : le fantôme garde toujours l'orientation réglée.")]
+        [SerializeField] private bool chainGhost = true;
+
         [Header("Temps limité (compté depuis la 1re saisie)")]
         [SerializeField] private bool useTimeLimit = false;
         [Tooltip("Durée (s) de chaque essai d'entraînement.")]
@@ -62,6 +68,8 @@ namespace CEIM
             series == TrialSeries.Entrainement ? trainingTimeLimit : recordedTimeLimit;
         public bool ShowRemainingTime => showRemainingTime;
         public int Seed => seed;
+
+        public bool ChainGhost => chainGhost;
 
         public int TrialCount(TrialSeries series) =>
             series == TrialSeries.Entrainement ? trainingTrials : recordedTrials;

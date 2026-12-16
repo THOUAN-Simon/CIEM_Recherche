@@ -9,7 +9,8 @@ namespace CEIM
     /// Cinématique d'une passation (entraînement compris), dans le dossier 'Donnees' :
     /// P03_2026-12-17_14-05-12_cinematique.csv (jamais écrasé).
     /// À intervalle régulier, seulement pendant les essais (de l'apparition de la pièce à la fin de l'essai) :
-    /// orientation de la pièce, écart au fantôme, qui tient la pièce, position et orientation de la tête,
+    /// orientation de la pièce, écart au fantôme, qui tient la pièce, orientation du fantôme (Fantome_q),
+    /// position et orientation de la tête,
     /// puis de la manette ou de la main gauche (G) et droite (D) selon la technique en cours.
     /// Coordonnées dans le repère de la scène (mètres) ; orientations en quaternions (x, y, z, w).
     /// T_s : même base de temps que le fichier d'événements.
@@ -21,7 +22,7 @@ namespace CEIM
         [SerializeField] private TrialRunner trialRunner;
         [SerializeField] private ManipulatedPiece piece;
 
-        [Tooltip("Le fantôme (Station > Fantome) : pour l'écart courant.")]
+        [Tooltip("Le fantôme (Station > Fantome) : pour l'écart courant et son orientation (colonnes Fantome_q).")]
         [SerializeField] private Transform ghost;
 
         [Tooltip("La caméra du casque (Main Camera, dans le XR Origin).")]
@@ -104,7 +105,7 @@ namespace CEIM
         {
             string Pose(string p) => $"{p}_px;{p}_py;{p}_pz;{p}_qx;{p}_qy;{p}_qz;{p}_qw";
             return "T_s;ParticipantID;Technique;Serie;EssaiNum;EtatEssai;Tenue;Ecart_deg;" +
-                   "Piece_qx;Piece_qy;Piece_qz;Piece_qw;" +
+                   "Piece_qx;Piece_qy;Piece_qz;Piece_qw;Fantome_qx;Fantome_qy;Fantome_qz;Fantome_qw;" +
                    Pose("Tete") + ";G_suivi;" + Pose("G") + ";D_suivi;" + Pose("D");
         }
 
@@ -158,6 +159,7 @@ namespace CEIM
             fields.Add(piece.CurrentGrabber != null ? piece.CurrentGrabber.name : "");
             fields.Add(CsvFile.Num(Quaternion.Angle(piece.Rotation, ghost.rotation), "0.00"));
             AddRotation(piece.Rotation);
+            AddRotation(ghost.rotation);
             AddPose(head);
             AddDevice(mm ? controllerSignalLeft : handSignalLeft, mm ? controllerLeft : wristLeft);
             AddDevice(mm ? controllerSignalRight : handSignalRight, mm ? controllerRight : wristRight);

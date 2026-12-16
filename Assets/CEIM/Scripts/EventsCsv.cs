@@ -130,7 +130,9 @@ namespace CEIM
         }
 
         private void OnTrialStarted(TrialResult r) =>
-            Write("DebutEssai", $"angle initial {CsvFile.Num(r.InitialAngleDeg, "0.0")} deg");
+            Write("DebutEssai", $"angle initial {CsvFile.Num(r.InitialAngleDeg, "0.0")} deg, fantome " +
+                                $"{CsvFile.Num(r.GhostRotation.x, "0.0000")} {CsvFile.Num(r.GhostRotation.y, "0.0000")} " +
+                                $"{CsvFile.Num(r.GhostRotation.z, "0.0000")} {CsvFile.Num(r.GhostRotation.w, "0.0000")}");
 
         private void OnTrialFinished(TrialResult r) =>
             Write(r.EndCause.ToString(),

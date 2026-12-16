@@ -1,4 +1,5 @@
 using System.Globalization;
+using UnityEngine;
 
 namespace CEIM
 {
@@ -10,6 +11,7 @@ namespace CEIM
         public Technique Technique;
         public TrialSeries Series;
         public int TrialNumber;          // 1, 2, 3…
+        public Quaternion GhostRotation; // orientation du fantôme (la cible) pendant l'essai
         public float InitialAngleDeg;    // écart pièce ↔ fantôme au départ
         public float FinalErrorDeg;      // écart à la fin (Quaternion.Angle)
         public float DurationS;          // de la 1re saisie à la fin
